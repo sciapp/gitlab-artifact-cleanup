@@ -30,6 +30,9 @@ class Gitlab:
         """
         self._gitlab = _Gitlab(gitlab_url, private_token=access_token)
         self._dry_run = dry_run
+        self.artifacts_size_total = 0
+        self.cleaned_job_count_total = 0
+        self.repository_count = 0
 
     def delete_old_artifacts(
         self,
@@ -55,9 +58,6 @@ class Gitlab:
         now = datetime.now(timezone.utc)
         if isinstance(repository_paths_with_namespace, str):
             repository_paths_with_namespace = [repository_paths_with_namespace]
-        artifacts_size_total = 0
-        cleaned_job_count_total = 0
-        repository_count = 0
 
         for repository_path in repository_paths_with_namespace:
             try:
@@ -68,6 +68,7 @@ class Gitlab:
             branches_to_hash = {branch.name: branch.commit["id"] for branch in project.branches.list(iterator=True)}
             tags_to_hash = {tag.name: tag.commit["id"] for tag in project.tags.list(iterator=True)}
 
+            self.repository_count += 1
             artifacts_size_project = 0
             cleaned_job_count_project = 0
             for job in project.jobs.list(iterator=True):
@@ -92,6 +93,10 @@ class Gitlab:
                     for artifact in job._attrs["artifacts"]
                     if delete_logs or artifact["file_type"] == "archive"
                 )
+                self.cleaned_job_count_total += 1
+                cleaned_job_count_project += 1
+                self.artifacts_size_total += artifacts_size
+                artifacts_size_project += artifacts_size
                 job_created_at_localtime = (
                     datetime.fromisoformat(job.created_at).astimezone().strftime("%Y-%m-%d %H:%M:%S")
                 )
@@ -140,29 +145,27 @@ class Gitlab:
                             "Would delete artifacts of "
                             + job_description(job, job_created_at_localtime, artifacts_size, job_branch, job_tag)
                         )
-                cleaned_job_count_project += 1
-                artifacts_size_project += artifacts_size
-            cleaned_job_count_total += cleaned_job_count_project
-            artifacts_size_total += artifacts_size_project
-            repository_count += 1
             if cleaned_job_count_project > 0:
                 logger.info(
-                    'Found "%d" old dangling jobs, with "%s" of attached artifacts in total in project "%s".',
+                    'Found "%d" old jobs, with "%s" of attached artifacts in total in project "%s".',
                     cleaned_job_count_project,
                     human_size(artifacts_size_project),
                     project.path_with_namespace,
                 )
             else:
                 logger.info(
-                    'Found no old dangling jobs with attached artifacts in project "%s".', project.path_with_namespace
+                    'Found no old jobs with attached artifacts in project "%s".', project.path_with_namespace
                 )
 
-        if repository_count > 1:
-            if cleaned_job_count_total > 0:
+        self.print_summary()
+
+    def print_summary(self) -> None:
+        if self.repository_count > 1:
+            if self.cleaned_job_count_total > 0:
                 logger.info(
-                    'Found "%d" old dangling jobs, with "%s" of attached artifacts in total.',
-                    cleaned_job_count_total,
-                    human_size(artifacts_size_total),
+                    'Found "%d" old jobs, with "%s" of attached artifacts in total.',
+                    self.cleaned_job_count_total,
+                    human_size(self.artifacts_size_total),
                 )
             else:
-                logger.info("Found no old dangling jobs with attached artifacts in any project.")
+                logger.info("Found no old jobs with attached artifacts in any project.")
