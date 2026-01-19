@@ -5,7 +5,10 @@ from configparser import ConfigParser
 from enum import Enum, auto
 from typing import Any, Optional, TextIO, Union, cast
 
-CONFIG_FILEPATH = "~/.gitlab-artifact-cleanuprc"
+CONFIG_FILEPATH = os.path.join(
+    os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'),
+    "gitlab-artifact-cleanup",
+    "config.ini")
 
 
 class UnknownAlwaysKeepError(Exception):

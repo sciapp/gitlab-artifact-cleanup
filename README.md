@@ -59,10 +59,10 @@ Run
 gitlab-artifact-cleanup --write-default-config
 ```
 
-to create an initial configuration file at `~/.gitlab-artifact-cleanuprc`. Then, open the web page of your GitLab
-instance and navigate to *User Settings* -> *Access Tokens*. Create a new token with the `api` scope and copy its
-contents into the newly created configuration file (`access_token`) and set the `url` of your GitLab server if you are
-not using `gitlab.com`.
+to create an initial configuration file at `${XDG_CONFIG_HOME}/gitlab-artifact-cleanup/config.ini`. Then, open the web
+page of your GitLab instance and navigate to *User Settings* -> *Access Tokens*. Create a new token with the `api` scope
+and copy its contents into the newly created configuration file (`access_token`) and set the `url` of your GitLab server
+if you are not using `gitlab.com`.
 
 Now, run
 
