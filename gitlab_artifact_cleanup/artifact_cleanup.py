@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional, Union
 
 from gitlab import Gitlab as _Gitlab
+from gitlab.const import AccessLevel
 from gitlab.exceptions import GitlabGetError
 from gitlab.v4.objects import ProjectJob as GitlabProjectJob
 
@@ -59,12 +60,17 @@ class Gitlab:
         cleaned_job_count_total = 0
         repository_count = 0
 
+        self._gitlab.auth() # set self._gitlab.user up
         for repository_path in repository_paths_with_namespace:
             try:
                 project = self._gitlab.projects.get(repository_path)
             except GitlabGetError as e:
                 raise ProjectGetError(f'Could not get project "{repository_path}": {e}') from e
             logger.info('Scanning project "%s"...', project.path_with_namespace)
+            user = project.members_all.get(self._gitlab.user.id)
+            if not self._dry_run and user.access_level < AccessLevel.MAINTAINER:
+                logger.warning('You are not a maintainer or higher. Skipping the project (or use --dry-run).')
+                continue
             branches_to_hash = {branch.name: branch.commit["id"] for branch in project.branches.list(iterator=True)}
             tags_to_hash = {tag.name: tag.commit["id"] for tag in project.tags.list(iterator=True)}
 
