@@ -57,6 +57,7 @@ class Config:
             "always_keep": "branch_and_tag_artifacts",
             "days_to_keep": 7,
             "delete_logs": False,
+            "dry_run": False,
         },
     }
 
@@ -143,6 +144,13 @@ class Config:
         """Return whether logs should be deleted as well as artifacts."""
         return self._config["cleanup"].getboolean(
             "delete_logs", fallback=self._default_config["cleanup"]["delete_logs"]
+        )
+
+    @property
+    def dry_run(self) -> bool:
+        """Return whether run in dry-run mode."""
+        return self._config["cleanup"].getboolean(
+            "dry_run", fallback=self._default_config["cleanup"]["dry_run"]
         )
 
     @property

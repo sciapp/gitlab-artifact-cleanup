@@ -114,12 +114,11 @@ def get_argumentparser() -> argparse.ArgumentParser:
         "delete-logs",
         help="delete jobs completely",
     )
-    parser.add_argument(
-        "-n",
-        "--dry-run",
-        action="store_true",
-        dest="dry_run",
-        help="only show what would be done",
+    add_bool_argument(
+        parser,
+        "n",
+        "dry-run",
+        help=f'just show what would be done',
     )
     parser.add_argument(
         "-u",
