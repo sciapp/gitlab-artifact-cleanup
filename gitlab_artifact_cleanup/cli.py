@@ -9,7 +9,6 @@ from textwrap import dedent
 from typing import Optional
 
 from gitlab.exceptions import GitlabAuthenticationError, GitlabListError
-from yacl import setup_colored_exceptions, setup_colored_stderr_logging
 
 from . import __version__
 from .artifact_cleanup import Gitlab, ProjectGetError
@@ -239,8 +238,6 @@ def setup_stderr_logging(verbosity_level: Verbosity) -> None:
         logging.basicConfig(level=logging.DEBUG)
     else:
         raise NotImplementedError(f'The verbosity level "{verbosity_level}" is not implemented')
-    if verbosity_level is not Verbosity.QUIET:
-        setup_colored_stderr_logging(format_string="[%(levelname)s] %(message)s")
 
 
 def handle_clean_artifacts(args: argparse.Namespace) -> None:
@@ -276,7 +273,6 @@ def main() -> None:
         if args.print_version:
             print(f"{os.path.basename(sys.argv[0])}, version {__version__}")
             sys.exit(0)
-        setup_colored_exceptions(True)
         setup_stderr_logging(args.verbosity_level)
         if args.write_default_config:
             Config.write_default_config()
