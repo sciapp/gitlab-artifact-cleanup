@@ -147,22 +147,22 @@ class Gitlab:
             repository_count += 1
             if cleaned_job_count_project > 0:
                 logger.info(
-                    'Found "%d" old dangling jobs, with "%s" of attached artifacts in total in project "%s".',
+                    'Found "%d" old jobs, with "%s" of attached artifacts in total in project "%s".',
                     cleaned_job_count_project,
                     human_size(artifacts_size_project),
                     project.path_with_namespace,
                 )
             else:
                 logger.info(
-                    'Found no old dangling jobs with attached artifacts in project "%s".', project.path_with_namespace
+                    'Found no old jobs with attached artifacts in project "%s".', project.path_with_namespace
                 )
 
         if repository_count > 1:
             if cleaned_job_count_total > 0:
                 logger.info(
-                    'Found "%d" old dangling jobs, with "%s" of attached artifacts in total.',
+                    'Found "%d" old jobs in "%d" repositories, with "%s" of attached artifacts in total.',
                     cleaned_job_count_total,
                     human_size(artifacts_size_total),
                 )
             else:
-                logger.info("Found no old dangling jobs with attached artifacts in any project.")
+                logger.info("Found no old jobs with attached artifacts in any project.")
