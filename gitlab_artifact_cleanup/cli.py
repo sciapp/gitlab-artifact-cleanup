@@ -46,25 +46,31 @@ def get_argumentparser() -> argparse.ArgumentParser:
         """
         normalized_long_name = long_name.replace("-", "_")
         group = parser.add_mutually_exclusive_group()
+        no_help = "don't " + help[:1].lower() + help[1:]
+        default = getattr(config, normalized_long_name)
+        if default:
+            help += ' (default)'
+        else:
+            no_help += ' (default)'
         flag_names = ["--" + long_name]
         if short_name is not None:
             flag_names.insert(0, "-" + short_name)
         group.add_argument(
             *flag_names,
-            default=getattr(config, normalized_long_name),
+            default=default,
             dest=normalized_long_name,
             action="store_true",
-            help=help + f' (default: "{getattr(config, normalized_long_name)}")',
+            help=help,
         )
         flag_names = ["--no-" + long_name]
         if short_name is not None:
             flag_names.insert(0, "-" + short_name.upper())
         group.add_argument(
             *flag_names,
-            default=not getattr(config, normalized_long_name),
+            default=not default,
             dest=normalized_long_name,
             action="store_false",
-            help="don't " + help[:1].lower() + help[1:] + ' (default: "%(default)s")',
+            help=no_help,
         )
 
     parser = argparse.ArgumentParser(
