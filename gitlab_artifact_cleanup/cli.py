@@ -243,13 +243,25 @@ def setup_stderr_logging(verbosity_level: Verbosity) -> None:
         setup_colored_stderr_logging(format_string="[%(levelname)s] %(message)s")
 
 
-def handle_clean_artifacts(args: argparse.Namespace) -> None:
+def init(args: argparse.Namespace) -> Gitlab:
     """
-    Connect to a GitLab server and delete old artifacts according to the passed command line arguments and the config.
+    Initialize resources.
 
     :param args: The arguments parsed from the command line and the configuration file
     """
-    gitlab = Gitlab(args.gitlab_url, args.gitlab_access_token, args.dry_run)
+    return Gitlab(args.gitlab_url, args.gitlab_access_token, args.dry_run)
+
+
+def handle_clean_artifacts(
+    gitlab: Gitlab,
+    args: argparse.Namespace,
+) -> None:
+    """
+    Connect to a GitLab server and delete old artifacts according to the passed command line arguments and the config.
+
+    :param gitlab: The Gitlab resource
+    :param args: The arguments parsed from the command line and the configuration file
+    """
     gitlab.delete_old_artifacts(
         args.repository_paths,
         days_to_keep=args.days_to_keep,
@@ -282,7 +294,8 @@ def main() -> None:
             Config.write_default_config()
             logger.info('Wrote a default config file to "%s"', CONFIG_FILEPATH)
             sys.exit(0)
-        handle_clean_artifacts(args)
+        gitlab = init(args)
+        handle_clean_artifacts(gitlab, args)
     except expected_exceptions as e:
         logger.error(str(e))
         if "args" in locals() and args.verbosity_level is Verbosity.DEBUG:
@@ -292,5 +305,6 @@ def main() -> None:
                 sys.exit(i)
         sys.exit(1)
     except KeyboardInterrupt:
-        pass
+        logger.info('Interrupted by user')
+        gitlab.print_summary()
     sys.exit(0)
