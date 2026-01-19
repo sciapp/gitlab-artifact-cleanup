@@ -67,15 +67,16 @@ not using `gitlab.com`.
 Now, run
 
 ```bash
-gitlab-artifact-cleanup --dry-run [project_name]
+gitlab-artifact-cleanup [project_name]
 ```
 
-to scan a given project for artifacts to be deleted. With `--dry-run` the tool only creates a list of artifacts that
-would be deleted but does not apply any changes to the GitLab project. By default, all artifacts older than 7 days will
-be erased that are not associated to any branch or tag. These default values can be adjusted on the command line or in
-the configuration file (run with `--help` to get list of all options and their possible values).
+to scan a given project for artifacts to be deleted.
 
-Omit `--dry-run` to apply the changes and delete the artifacts.
+By default, the tool shows a list of artifacts older than 7 days and not associated to any branch or tag. These default
+values can be adjusted on the command line or in the configuration file (run with `--help` to get list of all options
+and their possible values).
+
+In order to apply the changes and delete the artifacts, add `--no-dry-run` to the command line.
 
 ### Python API
 

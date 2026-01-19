@@ -57,7 +57,7 @@ class Config:
             "always_keep": "branch_and_tag_artifacts",
             "days_to_keep": 7,
             "delete_logs": False,
-            "dry_run": False,
+            "dry_run": True,
         },
     }
 
